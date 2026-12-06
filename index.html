@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MONO">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>MONO — Expense Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#171717;--muted:#929292;--line:#292929;--white:#f7f7f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:env(safe-area-inset-top) 20px calc(18px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 34px}.logo{font-size:27px;font-weight:800;letter-spacing:-1.5px}.tag{font-size:10px;color:var(--muted);letter-spacing:1.6px;font-weight:700}
+.balance{font-size:36px;font-weight:700;letter-spacing:-1.4px;margin:8px 0 24px;overflow-wrap:anywhere}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--panel);padding:17px;border-radius:17px}.card .val{font-size:19px;font-weight:650;margin-top:10px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:30px 0 12px}.section h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:12px}
+.tx{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}.bubble{width:42px;height:42px;border-radius:13px;background:#222;display:grid;place-items:center;font-size:17px}.txmain{flex:1;min-width:0}.txname{font-size:15px;font-weight:600}.txmeta{font-size:11px;color:var(--muted);margin-top:4px}.amount{font-size:14px;font-weight:650;white-space:nowrap}
+.primary{border:0;background:#f5f5f5;color:#111;border-radius:15px;padding:17px;width:100%;font-size:16px;font-weight:700;margin-top:22px;min-height:54px}
+.nav{position:sticky;bottom:0;display:flex;justify-content:space-around;background:rgba(8,8,8,.97);border-top:1px solid var(--line);padding:13px 0 calc(7px + env(safe-area-inset-bottom));margin:22px -20px 0}.nav button{background:none;border:0;color:#777;font-size:21px;padding:5px 28px}.nav button.active{color:#fff}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;background:var(--panel);border-radius:17px;font-size:13px}
+dialog{border:0;border-radius:26px 26px 0 0;background:#111;color:#fff;width:100%;max-width:520px;height:min(82dvh,720px);max-height:88dvh;margin:auto auto 0;padding:0;box-shadow:0 -12px 50px #0009}
+dialog::backdrop{background:#000b}
+.sheet{height:100%;display:flex;flex-direction:column;padding:22px 22px calc(18px + env(safe-area-inset-bottom))}
+.sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.close{border:0;background:#252525;color:#fff;border-radius:50%;width:38px;height:38px;font-size:19px}
+.progress{display:flex;gap:6px;margin:0 0 28px}.progress span{height:4px;border-radius:5px;background:#333;flex:1}.progress span.on{background:#fff}
+.step-label{font-size:11px;letter-spacing:1.5px;color:#999;font-weight:700}.step-title{font-size:29px;letter-spacing:-.8px;font-weight:700;margin:9px 0 8px}.hint{color:#999;font-size:14px;margin:0 0 26px}
+.amount-wrap{display:flex;align-items:center;border-bottom:1px solid #444;padding:10px 0 15px;margin-top:24px}.rupee{font-size:35px;color:#888;margin-right:10px}.amount-input{background:none;border:0;outline:0;color:white;font-size:48px;font-weight:700;width:100%;min-width:0;padding:0;font-family:inherit}
+.type-switch{display:flex;gap:8px;background:#202020;padding:5px;border-radius:13px;margin-top:25px}.type-switch button{flex:1;border:0;background:transparent;color:#aaa;border-radius:10px;padding:12px;font-size:14px;font-weight:650}.type-switch button.selected{background:#f4f4f4;color:#111}
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cat{border:1px solid #333;background:#1a1a1a;color:#eee;border-radius:15px;padding:16px 6px;font-size:13px;min-height:82px}.cat span{display:block;font-size:22px;margin-bottom:8px}.cat.selected{border:1px solid white;background:#303030}
+.remarks{width:100%;border:1px solid #393939;background:#1b1b1b;color:#fff;border-radius:15px;padding:16px;font-size:16px;min-height:110px;resize:none;font-family:inherit;outline:none}
+.footer{margin-top:auto;padding-top:20px}.next{margin:0}.back{background:none;border:0;color:#aaa;padding:15px;width:100%;font-size:14px}
+.rowline{display:flex;justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--line)}
+</style></head>
+<body><main>
+<div class="top"><div class="logo">MONO.</div><div class="muted">₹ INR</div></div>
+<section id="home">
+<div class="tag">TOTAL BALANCE</div><div class="balance" id="balance">₹0.00</div>
+<div class="cards"><div class="card"><div class="tag">INCOME</div><div class="val" id="income">₹0</div></div><div class="card"><div class="tag">EXPENSE</div><div class="val" id="expense">₹0</div></div></div>
+<div class="section"><h2>Recent transactions</h2><span class="muted" id="count">0</span></div><div id="transactions"></div>
+<button class="primary" id="add">＋ &nbsp; Add transaction</button>
+</section>
+<section id="stats" hidden><div class="section"><h2>Statistics</h2></div><div class="rowline"><span class="muted">Total income</span><b id="sIncome">₹0</b></div><div class="rowline"><span class="muted">Total expenses</span><b id="sExpense">₹0</b></div><div class="rowline"><span class="muted">Net balance</span><b id="sBalance">₹0</b></div></section>
+<section id="settings" hidden><div class="section"><h2>Settings</h2></div><div class="rowline"><span class="muted">Currency</span><b>Indian Rupee (₹)</b></div><div class="rowline"><span class="muted">Storage</span><b>On this device</b></div><p class="muted" style="line-height:1.6;margin-top:20px">Transactions are saved in this browser on this iPhone. Export a backup regularly.</p><button class="primary" id="export" style="margin-top:12px">Export transactions (CSV)</button></section>
+<nav class="nav"><button class="active" data-tab="home">⌂</button><button data-tab="stats">▥</button><button data-tab="settings">⚙</button></nav>
+</main>
+<dialog id="form"><div class="sheet">
+<div class="sheethead"><div class="logo">MONO.</div><button class="close" id="close" aria-label="Close">×</button></div>
+<div class="progress"><span id="p1" class="on"></span><span id="p2"></span><span id="p3"></span></div>
+<div class="step-label" id="stepLabel">STEP 1 OF 3</div><div class="step-title" id="stepTitle">How much?</div><p class="hint" id="stepHint">Enter the transaction amount.</p>
+<div id="step1">
+<div class="amount-wrap"><span class="rupee">₹</span><input class="amount-input" id="amountInput" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0" aria-label="Amount"></div>
+<div class="type-switch"><button type="button" class="selected" data-type="expense">Expense</button><button type="button" data-type="income">Income</button></div>
+</div>
+<div id="step2" hidden><div class="category-grid" id="categories"></div></div>
+<div id="step3" hidden><textarea class="remarks" id="remarks" maxlength="100" placeholder="What was this for? (optional)"></textarea><p class="muted" style="margin-top:10px">You can leave this blank.</p></div>
+<div class="footer"><button class="primary next" id="next">Continue</button><button class="back" id="back" hidden>Back</button></div>
+</div></dialog>
+<script>
+const KEY='mono-pwa-transactions-v2';let items=[],type='expense',step=1,category='Food';
+const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+const cats=[['Food','🍽'],['Shopping','🛍'],['Travel','🚕'],['Bills','🧾'],['Gym','🏋️'],['Salary','💳'],['Health','＋'],['Entertainment','🎬'],['Other','◉']];
+function load(){try{items=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('mono-pwa-transactions-v1')||'[]')}catch{items=[]}render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function render(){
+ const inc=items.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),exp=items.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+ $('balance').textContent=money(inc-exp);$('income').textContent=money(inc);$('expense').textContent=money(exp);$('sIncome').textContent=money(inc);$('sExpense').textContent=money(exp);$('sBalance').textContent=money(inc-exp);$('count').textContent=items.length;
+ const host=$('transactions');host.innerHTML='';if(!items.length){host.innerHTML='<div class="empty">No transactions yet.<br>Add your first income or expense.</div>';return}
+ const icons=Object.fromEntries(cats);items.slice().sort((a,b)=>b.date-a.date).forEach(x=>{const row=document.createElement('div');row.className='tx';const d=new Date(x.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'});row.innerHTML=`<div class="bubble">${icons[x.category]||'◉'}</div><div class="txmain"><div class="txname"></div><div class="txmeta"></div></div><div class="amount">${x.type==='income'?'+':'−'}${money(x.amount)}</div>`;row.querySelector('.txname').textContent=x.category;row.querySelector('.txmeta').textContent=d+(x.remarks?' · '+x.remarks:'');host.appendChild(row)});
+}
+function showStep(n){step=n;['step1','step2','step3'].forEach((id,i)=>$(id).hidden=i!==n-1);['p1','p2','p3'].forEach((id,i)=>$(id).classList.toggle('on',i<n));$('stepLabel').textContent=`STEP ${n} OF 3`;$('stepTitle').textContent=['How much?','Choose a category','Add a remark'][n-1];$('stepHint').textContent=['Enter the amount first.','What did you spend or receive it for?','Add a short note if you like.'][n-1];$('back').hidden=n===1;$('next').textContent=n===3?'Save transaction':'Continue';}
+function buildCats(){const host=$('categories');host.innerHTML='';cats.forEach(([name,emoji])=>{const b=document.createElement('button');b.type='button';b.className='cat'+(category===name?' selected':'');b.innerHTML=`<span>${emoji}</span>${name}`;b.onclick=()=>{category=name;buildCats()};host.appendChild(b)})}
+$('add').onclick=()=>{type='expense';category='Food';$('amountInput').value='';$('remarks').value='';document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('selected',b.dataset.type==='expense'));buildCats();showStep(1);$('form').showModal();setTimeout(()=>$('amountInput').focus(),250)};
+$('close').onclick=()=>$('form').close();$('back').onclick=()=>showStep(step-1);
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('selected',x===b))});
+$('next').onclick=()=>{if(step===1){const a=Number($('amountInput').value);if(!Number.isFinite(a)||a<=0){$('amountInput').focus();return}showStep(2)}else if(step===2){showStep(3);$('remarks').focus()}else{const amount=Number($('amountInput').value);items.push({id:crypto.randomUUID(),amount,type,category,remarks:$('remarks').value.trim(),date:Date.now()});save();$('form').close()}};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==b.dataset.tab);document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b))});
+$('export').onclick=()=>{const rows=[['Amount','Type','Category','Remarks','Date'],...items.map(x=>[x.amount,x.type,x.category,x.remarks||'',new Date(x.date).toISOString()])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mono-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));load();
+</script></body></html>
