@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MONO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>MONO — Expense Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#171717;--muted:#929292;--line:#292929;--white:#f7f7f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:env(safe-area-inset-top) 20px calc(22px + env(safe-area-inset-bottom));}
+main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 34px}.logo{font-size:27px;font-weight:800;letter-spacing:-1.5px}.tag{font-size:10px;color:var(--muted);letter-spacing:1.6px;font-weight:700}
+.balance{font-size:36px;font-weight:700;letter-spacing:-1.4px;margin:8px 0 24px;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--panel);padding:17px;border-radius:17px}.card .val{font-size:19px;font-weight:650;margin-top:10px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:30px 0 12px}.section h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:12px}
+.tx{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}.bubble{width:42px;height:42px;border-radius:13px;background:#222;display:grid;place-items:center;font-size:17px}.txmain{flex:1;min-width:0}.txname{font-size:15px;font-weight:600}.txmeta{font-size:11px;color:var(--muted);margin-top:4px}.amount{font-size:14px;font-weight:650;white-space:nowrap}
+.primary{border:0;background:#f5f5f5;color:#111;border-radius:15px;padding:17px;width:100%;font-size:15px;font-weight:700;margin-top:22px}
+.nav{position:sticky;bottom:0;display:flex;justify-content:space-around;background:rgba(8,8,8,.96);border-top:1px solid var(--line);padding:15px 0 calc(8px + env(safe-area-inset-bottom));margin:22px -20px 0}.nav button{background:none;border:0;color:#777;font-size:20px;padding:4px 24px}.nav button.active{color:#fff}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;background:var(--panel);border-radius:17px;font-size:13px}
+dialog{border:1px solid #333;border-radius:20px;background:#151515;color:#fff;width:min(92%,440px);padding:22px}dialog::backdrop{background:#000b}dialog h2{margin:0 0 20px}
+label{display:block;font-size:12px;color:var(--muted);margin:14px 0 7px}input,select{width:100%;padding:14px;border:1px solid #333;background:#090909;color:white;border-radius:12px;font-size:16px}
+.toggle{display:flex;gap:8px}.toggle button{flex:1;padding:12px;border-radius:11px;border:1px solid #444;background:#222;color:#fff}.toggle button.selected{background:#fff;color:#111}
+.actions{display:flex;gap:10px;margin-top:22px}.actions button{flex:1}.secondary{background:#292929;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:600}
+.rowline{display:flex;justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main id="app">
+ <div class="top"><div class="logo">MONO.</div><div class="muted">₹ INR</div></div>
+ <section id="home">
+  <div class="tag">TOTAL BALANCE</div><div class="balance" id="balance">₹0.00</div>
+  <div class="cards">
+   <div class="card"><div class="tag">INCOME</div><div class="val" id="income">₹0</div></div>
+   <div class="card"><div class="tag">EXPENSE</div><div class="val" id="expense">₹0</div></div>
+  </div>
+  <div class="section"><h2>Recent transactions</h2><span class="muted" id="count">0</span></div>
+  <div id="transactions"></div>
+  <button class="primary" id="add">＋ &nbsp; Add transaction</button>
+ </section>
+ <section id="stats" hidden>
+  <div class="section"><h2>Statistics</h2></div>
+  <div class="rowline"><span class="muted">Total income</span><b id="sIncome">₹0</b></div>
+  <div class="rowline"><span class="muted">Total expenses</span><b id="sExpense">₹0</b></div>
+  <div class="rowline"><span class="muted">Net balance</span><b id="sBalance">₹0</b></div>
+ </section>
+ <section id="settings" hidden>
+  <div class="section"><h2>Settings</h2></div>
+  <div class="rowline"><span class="muted">Currency</span><b>Indian Rupee (₹)</b></div>
+  <div class="rowline"><span class="muted">Storage</span><b>On this device</b></div>
+  <p class="muted" style="line-height:1.6;margin-top:20px">Your transactions are stored in this browser on this iPhone. They are not synced to iCloud or a bank.</p>
+  <button class="secondary" id="export" style="width:100%;margin-top:12px">Export transactions (CSV)</button>
+ </section>
+ <nav class="nav">
+  <button class="active" data-tab="home" aria-label="Home">⌂</button>
+  <button data-tab="stats" aria-label="Statistics">▥</button>
+  <button data-tab="settings" aria-label="Settings">⚙</button>
+ </nav>
+</main>
+<dialog id="form">
+ <h2>New transaction</h2>
+ <div class="toggle"><button type="button" class="selected" data-type="expense">Expense</button><button type="button" data-type="income">Income</button></div>
+ <form id="txform">
+  <label for="title">TITLE</label><input id="title" required maxlength="50" placeholder="e.g. Lunch">
+  <label for="amountInput">AMOUNT (₹)</label><input id="amountInput" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+  <label for="category">CATEGORY</label><select id="category"><option>Food</option><option>Shopping</option><option>Travel</option><option>Bills</option><option>Gym</option><option>Salary</option><option>Other</option></select>
+  <div class="actions"><button type="button" class="secondary" id="cancel">Cancel</button><button class="primary" style="margin:0" type="submit">Save</button></div>
+ </form>
+</dialog>
+<script>
+const KEY='mono-pwa-transactions-v1';let items=[];let type='expense';
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+function load(){try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{items=[]}render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function render(){
+ const income=items.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0);
+ const expense=items.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+ $('balance').textContent=money(income-expense);$('income').textContent=money(income);$('expense').textContent=money(expense);
+ $('sIncome').textContent=money(income);$('sExpense').textContent=money(expense);$('sBalance').textContent=money(income-expense);$('count').textContent=items.length;
+ const host=$('transactions');host.innerHTML='';
+ if(!items.length){host.innerHTML='<div class="empty">No transactions yet.<br> Add your first income or expense.</div>';return}
+ items.slice().sort((a,b)=>b.date-a.date).forEach(x=>{
+  const icons={Food:'🍽',Shopping:'🛍',Travel:'🚕',Bills:'🧾',Gym:'🏋',Salary:'💳',Other:'◉'};
+  const d=new Date(x.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const row=document.createElement('div');row.className='tx';
+  row.innerHTML=`<div class="bubble">${icons[x.category]||'◉'}</div><div class="txmain"><div class="txname"></div><div class="txmeta">${d} · ${x.category}</div></div><div class="amount">${x.type==='income'?'+':'−'}${money(x.amount)}</div>`;
+  row.querySelector('.txname').textContent=x.title;host.appendChild(row);
+ });
+}
+$('add').onclick=()=>{$('form').showModal();$('title').focus()};
+$('cancel').onclick=()=>$('form').close();
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('selected',x===b))});
+$('txform').onsubmit=e=>{e.preventDefault();const amount=Number($('amountInput').value);const title=$('title').value.trim();if(!title||!Number.isFinite(amount)||amount<=0)return;items.push({id:crypto.randomUUID(),title,amount,category:$('category').value,type,date:Date.now()});save();e.target.reset();$('form').close();type='expense';document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('selected',x.dataset.type==='expense'))};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==b.dataset.tab);document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b))});
+$('export').onclick=()=>{const rows=[['Title','Amount','Type','Category','Date'],...items.map(x=>[x.title,x.amount,x.type,x.category,new Date(x.date).toISOString()])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mono-transactions.csv';a.click();URL.revokeObjectURL(a.href)};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+load();
+</script>
+</body></html>
